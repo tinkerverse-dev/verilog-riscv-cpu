@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module rv32i_alu (
     input  wire [31:0] a,
     input  wire [31:0] b,
@@ -16,7 +18,9 @@ module rv32i_alu (
     localparam [3:0] ALU_SRA  = 4'd9;
     localparam [3:0] ALU_PASS = 4'd10;
 
-    wire [4:0] shamt = b[4:0];
+    wire [4:0]         shamt    = b[4:0];
+    wire signed [31:0] a_signed = $signed(a);
+    wire signed [31:0] sra_res  = a_signed >>> shamt;
 
     always @(*) begin
         case (alu_op)
@@ -29,7 +33,7 @@ module rv32i_alu (
             ALU_SLTU: result = (a < b) ? 32'd1 : 32'd0;
             ALU_SLL:  result = a << shamt;
             ALU_SRL:  result = a >> shamt;
-            ALU_SRA:  result = $signed(a) >>> shamt;
+            ALU_SRA:  result = sra_res;
             ALU_PASS: result = b;
             default:  result = 32'd0;
         endcase

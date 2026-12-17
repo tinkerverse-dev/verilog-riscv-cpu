@@ -1,3 +1,5 @@
+`timescale 1ns/1ps
+
 module rv32i_decoder (
     input  wire [31:0] instr,
     output wire [4:0]  rs1,
