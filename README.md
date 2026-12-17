@@ -69,9 +69,9 @@ A synthesizable Verilog-2001 single-cycle RISC-V `RV32I` processor core verified
 - `rtl/rv32i_core.v`: Top-level core with parameterized `IMEM_FILE`, byte-enabled data RAM, and branch/jump PC selector
 - `tools/gen_firmware.py`: Zero-dependency RV32I encoder generating four `.hex` verification images under `firmware/`
 - `tb/tb_rv32i.v`: Fibonacci `F(10)=55`, array sum `=100`, `AUIPC`, `BLT`, `JAL`/`JALR`, and `x0` immutability
-- `tb/tb_subword_mem.v`: 17 assertions covering `LB`/`LBU`/`LH`/`LHU` sign/zero extension and `SB`/`SH` byte-lane isolation
-- `tb/tb_branches_alu.v`: All 12 taken/not-taken signed and unsigned branch paths plus `SRA`/`SRL`/`SLL`/`SLT`/`SLTU`/`SUB`/bitwise ops
-- `tb/tb_loops_hazards.v`: Back-to-back RAW chains, store-load-subword chains, nested multiplication loops, signed in-memory bubble sort, and nested `JAL`/`JALR` stack frames
+- `tb/tb_subword_mem.v`: 20 assertions covering `LB`/`LBU`/`LH`/`LHU` sign/zero extension, all 4 `SB` byte lanes, `SH` halfword lanes, and negative S/I-type offsets
+- `tb/tb_branches_alu.v`: All 12 taken/not-taken signed and unsigned branch paths plus `SLTI`, register and immediate `SRA`/`SRL`/`SLL` (masking upper `rs2` bits), `SLT`/`SLTU`/`SUB`, and bitwise ops
+- `tb/tb_loops_hazards.v`: Back-to-back RAW chains, store-load-subword chains, nested multiplication loops, signed in-memory bubble sort, and nested `JAL`/`JALR` stack frames (including odd-target LSB clearing with negative immediates)
 
 ## Requirements
 
@@ -94,9 +94,9 @@ Running tb_rv32i...
 [tb_rv32i] pc=0x0000008c x10=55 x11=100 x12=0x00012345 x13=1 x16=0x00001080 mem0=55 mem5=100
 RV32I_SIM_PASS
 Running tb_subword_mem...
-[tb_subword_mem] LB/LBU/LH/LHU/SB/SH verified (17 assertions) - PASS
+[tb_subword_mem] LB/LBU/LH/LHU/SB/SH + neg-imm verified (20 assertions) - PASS
 Running tb_branches_alu...
-[tb_branches_alu] 12 branch paths + SRA/SRL/SLL/SLT/SLTU/SUB/logic verified - PASS
+[tb_branches_alu] 12 branch paths + R/I-type shifts/SLT/SLTI/SUB/logic verified - PASS
 Running tb_loops_hazards...
 [tb_loops_hazards] RAW chains, nested loops, signed sort, nested JALR verified - PASS
 ```

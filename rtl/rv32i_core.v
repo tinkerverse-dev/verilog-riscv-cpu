@@ -18,9 +18,7 @@ module rv32i_core #(
     output wire [31:0] dbg_mem0,
     output wire [31:0] dbg_mem5
 );
-    /* verilator lint_off UNUSEDSIGNAL */
     reg  [31:0] pc;
-    /* verilator lint_on UNUSEDSIGNAL */
 
     reg  [31:0] imem [0:255];
     reg  [31:0] dmem [0:255];
@@ -55,9 +53,7 @@ module rv32i_core #(
     );
 
     wire [31:0] rdata1, rdata2;
-    /* verilator lint_off UNUSEDSIGNAL */
     wire [31:0] alu_result;
-    /* verilator lint_on UNUSEDSIGNAL */
 
     wire [31:0] alu_a = alu_a_pc ? pc : rdata1;
     wire [31:0] alu_b = alu_src_imm ? imm : rdata2;

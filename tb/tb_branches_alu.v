@@ -59,8 +59,13 @@ module tb_branches_alu;
         check_reg(5'd13, 32'h80000000); // SLL
         check_reg(5'd14, 32'h0000000D); // SLT, SLTU, SLTIU, SUB
         check_reg(5'd15, 32'h000000FF); // ANDI, ORI, XORI
+        check_reg(5'd16, 32'h00000001); // SLTI signed immediate
+        check_reg(5'd17, 32'hF8000000); // R-type SRA (rs2 upper bits ignored)
+        check_reg(5'd18, 32'h08000000); // R-type SRL (rs2 upper bits ignored)
+        check_reg(5'd19, 32'h00000010); // R-type SLL (rs2 upper bits ignored)
+        check_reg(5'd20, 32'h000000FF); // R-type AND + XOR
 
-        $display("[tb_branches_alu] 12 branch paths + SRA/SRL/SLL/SLT/SLTU/SUB/logic verified - PASS");
+        $display("[tb_branches_alu] 12 branch paths + R/I-type shifts/SLT/SLTI/SUB/logic verified - PASS");
         $finish;
     end
 endmodule

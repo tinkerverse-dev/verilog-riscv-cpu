@@ -75,8 +75,12 @@ module tb_subword_mem;
         check_reg(5'd24, 32'hFF22AA44);
         check_reg(5'd25, 32'hAABB1234);
         check_reg(5'd26, 32'h5678CCDD);
+        // SB lanes 0 & 2 + negative S/I immediate sub-word ops
+        check_reg(5'd27, 32'h11993377);
+        check_reg(5'd28, 32'hFFFFFFFE);
+        check_reg(5'd29, 32'h00003377);
 
-        $display("[tb_subword_mem] LB/LBU/LH/LHU/SB/SH verified (17 assertions) - PASS");
+        $display("[tb_subword_mem] LB/LBU/LH/LHU/SB/SH + neg-imm verified (20 assertions) - PASS");
         $finish;
     end
 endmodule

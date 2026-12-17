@@ -143,7 +143,7 @@ def build_main_program() -> list[int]:
 
         # JAL subroutine call at PC=132 -> target PC=144 (+12 bytes)
         jal(1, 12),
-        # halt_loop (PC=136):
+        # x0 immutability check (PC=136), halt_loop (PC=140):
         addi(0, 0, 99),
         jal(0, 0),
 
@@ -176,6 +176,14 @@ def build_subword_program() -> list[int]:
     prog += load_imm32(6, 0x11223344)
     prog.append(sw(6, 0, 8))
     prog += [addi(7, 0, 0xAA), sb(7, 0, 9), addi(7, 0, -1), sb(7, 0, 11), lw(24, 0, 8)]
+
+    # SB lane 0 & lane 2 isolation on dmem[5] (addr 20): start 0x11223344 -> byte0=0x77, byte2=0x99 => 0x11993377
+    prog += load_imm32(6, 0x11223344)
+    prog.append(sw(6, 0, 20))
+    prog += [addi(7, 0, 0x77), sb(7, 0, 20), addi(7, 0, 0x99), sb(7, 0, 22), lw(27, 0, 20)]
+
+    # Negative S-type and I-type immediates relative to base x8 = 24 (dmem[5] = addr 20..23)
+    prog += [addi(8, 0, 24), addi(7, 0, 0xFE), sb(7, 8, -1), lb(28, 8, -1), lh(29, 8, -4)]
 
     # SH lane isolation on dmem[3] (addr 12) & dmem[4] (addr 16): start 0xAABBCCDD
     prog += load_imm32(6, 0xAABBCCDD)
@@ -252,6 +260,24 @@ def build_branches_alu_program() -> list[int]:
         ori(8, 8, 0x0F0),       # 0x00000FF0
         andi(15, 8, 0x0FF),     # 0x000000F0
         xori(15, 15, 0x00F),    # 0x000000FF
+
+        # SLTI signed immediate check: (-5 < -1) -> 1, (3 < -1) -> 0 => x16 = 1
+        slti(16, 6, -1),
+        slti(8, 7, -1),
+        slli(8, 8, 1),
+        or_(16, 16, 8),
+
+        # Register-register SLL/SRL/SRA with upper bits set in rs2 (0xFFFFFFE4 -> shamt=4)
+        addi(9, 0, -28),        # 0xFFFFFFE4 (low 5 bits = 4)
+        sra(17, 13, 9),         # 0x80000000 >>> 4 = 0xF8000000
+        srl(18, 13, 9),         # 0x80000000 >> 4  = 0x08000000
+        sll(19, 3, 9),          # 1 << 4           = 0x00000010
+
+        # Register-register XOR and AND: (0xFF & 0xF0) ^ 0x0F = 0xFF -> x20
+        andi(8, 15, 0x0F0),
+        and_(20, 15, 8),        # 0xF0
+        addi(9, 0, 0x00F),
+        xor(20, 20, 9),         # 0xFF
         jal(0, 0),
     ]
     return pad_program(prog)
@@ -328,10 +354,11 @@ def build_loops_hazards_program() -> list[int]:
         addi(2, 2, 4),          # 51
         jalr(0, 1, 0),          # 52
 
-        # inner_fn (idx=53, PC=212): x13 = 0x0000CAFE
+        # inner_fn (idx=53, PC=212): x13 = 0x0000CAFE; return via odd target (ra+5)-4 = ra+1 -> LSB cleared to ra
         lui(13, 0x0000D),       # 53: 0xD000
         addi(13, 13, -0x502),   # 54: 0xD000 - 0x502 = 0xCAFE
-        jalr(0, 1, 0),          # 55
+        addi(9, 1, 5),          # 55: odd address ra + 5
+        jalr(0, 9, -4),         # 56: (ra + 5 - 4) & ~1 == ra
     ]
     return pad_program(prog)
 
