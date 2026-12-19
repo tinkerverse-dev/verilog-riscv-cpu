@@ -365,7 +365,8 @@ def build_loops_hazards_program() -> list[int]:
 
 def write_hex(path: pathlib.Path, words: list[int]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("\n".join(f"{w:08x}" for w in words) + "\n", encoding="utf-8", newline="\n")
+    with path.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(f"{w:08x}" for w in words) + "\n")
 
 
 def main() -> None:
