@@ -23,8 +23,12 @@ module rv32i_core #(
     reg  [31:0] imem [0:255];
     reg  [31:0] dmem [0:255];
 
+    integer mi;
     initial begin
         $readmemh(IMEM_FILE, imem);
+        for (mi = 0; mi < 256; mi = mi + 1) begin
+            dmem[mi] = 32'd0;
+        end
     end
 
     wire [31:0] instr = imem[pc[9:2]];
@@ -165,13 +169,9 @@ module rv32i_core #(
     wire [31:0] pc_next   = jump ? (is_jalr ? pc_jalr : pc_branch)
                                  : ((branch && branch_taken) ? pc_branch : pc_plus4);
 
-    integer mi;
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             pc <= 32'd0;
-            for (mi = 0; mi < 256; mi = mi + 1) begin
-                dmem[mi] <= 32'd0;
-            end
         end else begin
             pc <= pc_next;
             if (mem_write) begin
