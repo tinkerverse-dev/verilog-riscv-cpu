@@ -1,5 +1,8 @@
 # verilog-riscv-cpu
 
+[![CI](https://github.com/tinkerverse-dev/verilog-riscv-cpu/actions/workflows/ci.yml/badge.svg)](https://github.com/tinkerverse-dev/verilog-riscv-cpu/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A synthesizable Verilog-2001 single-cycle RISC-V `RV32I` processor core verified with `verilator --lint-only -Wall` (zero warnings) and simulated with Icarus Verilog (`iverilog -g2005 -Wall` and `vvp`). It implements the 37 base integer arithmetic, logic, shift, branch, jump, upper-immediate, and byte/halfword/word load-store instructions (`LB`, `LBU`, `LH`, `LHU`, `LW`, `SB`, `SH`, `SW`).
 
 ## Datapath
